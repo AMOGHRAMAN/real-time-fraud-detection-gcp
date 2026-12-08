@@ -24,9 +24,8 @@ event-time windows, deduplication, IAM, cost and monitoring.
  Dataflow (Apache Beam, Python streaming job)
    ├─ parse + validate ──────────────► Pub/Sub dead-letter topic (bad events)
    ├─ deduplicate by transaction_id
-   ├─ rule-based scoring (amount, country)
-   ├─ velocity check (sliding window per customer)
-   └─ assign risk level
+   ├─ rule-based scoring (amount, country) → risk level
+   └─ velocity check (sliding window per customer) → velocity alerts
             │
      ┌──────┴────────┐
      ▼               ▼
@@ -45,7 +44,8 @@ the Dataflow job.
 
 ## How the fraud scoring works
 
-Each transaction gets a score, and the score maps to a risk level.
+**1. Rule-based score (every transaction).** Each transaction gets a score, and the score maps
+to a risk level.
 
 | Rule | Points |
 |---|---|
@@ -53,7 +53,6 @@ Each transaction gets a score, and the score maps to a risk level.
 | Amount over 500,000 | +50 |
 | Amount over 100,000 | +20 |
 | Country not IN, US or UK | +30 |
-| Velocity: too many transactions from the same customer in a short sliding window *(new in this version)* | +40 |
 
 | Score | Risk level |
 |---|---|
@@ -62,9 +61,13 @@ Each transaction gets a score, and the score maps to a risk level.
 | 30 – 49 | MEDIUM |
 | below 30 | LOW |
 
-The velocity rule is the reason for using Beam. A per-customer sliding window on **event time**, with
-a watermark for late events, is hard to get right in a plain consumer loop. Dataflow handles it
-natively.
+**2. Velocity rule (new in this version).** A customer who makes **5 or more transactions inside
+any 60-second window** gets a separate velocity alert, even if each payment looks harmless on its
+own. Windows slide every 10 seconds, so a burst is caught wherever it starts.
+
+The velocity rule is the reason for using Beam. A per-customer sliding window on **event time**,
+with a watermark and allowed lateness for delayed events, is hard to get right in a plain consumer
+loop. Beam handles it natively. All thresholds live in [`pipeline/config.py`](pipeline/config.py).
 
 ---
 
@@ -107,16 +110,20 @@ real-time-fraud-detection-gcp/
 
 ### Locally, without a GCP bill
 
-Uses the Pub/Sub emulator and Beam's DirectRunner.
+Generates a file of synthetic events (including bad records, duplicates, bursts and late events)
+and runs the same pipeline on it with Beam's local runner.
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 
-gcloud beta emulators pubsub start --project=local-dev   # terminal 1
-python generator/publish.py --local                       # terminal 2
-python pipeline/main.py --runner=DirectRunner --local     # terminal 3
+python -m generator.publish --to_file data/local/transactions.jsonl --count 2000
+python -m pipeline.main --input_file data/local/transactions.jsonl --output_dir data/local/output
+pytest
 ```
+
+Results land in `data/local/output/` as `scored_transactions`, `velocity_alerts` and
+`dead_letter` JSONL files.
 
 ### On GCP
 
@@ -125,8 +132,17 @@ cd terraform
 cp terraform.tfvars.example terraform.tfvars   # set your project id and region
 terraform init && terraform apply
 
-python pipeline/main.py --runner=DataflowRunner --project=<PROJECT_ID> --region=<REGION>
-python generator/publish.py --project=<PROJECT_ID>
+python -m pipeline.main --runner DataflowRunner --streaming \
+  --project <PROJECT_ID> --region <REGION> \
+  --subscription projects/<PROJECT_ID>/subscriptions/transactions-dataflow \
+  --dlq_topic projects/<PROJECT_ID>/topics/transactions-dead-letter \
+  --bq_dataset fraud_detection \
+  --temp_location gs://<PROJECT_ID>-dataflow/temp \
+  --staging_location gs://<PROJECT_ID>-dataflow/staging \
+  --service_account_email dataflow-runner@<PROJECT_ID>.iam.gserviceaccount.com \
+  --setup_file ./setup.py
+
+python -m generator.publish --project <PROJECT_ID> --topic transactions
 streamlit run dashboard/app.py
 ```
 
@@ -170,11 +186,12 @@ load.*
 ## Progress
 
 - [ ] Terraform: Pub/Sub, BigQuery, Cloud SQL, service accounts and IAM
-- [ ] Transaction generator publishing to Pub/Sub
-- [ ] Beam pipeline: parse, validate, dead-letter topic
-- [ ] Deduplication and rule-based scoring
-- [ ] Velocity sliding-window rule
-- [ ] BigQuery and Cloud SQL sinks
+- [x] Transaction generator (file mode tested; Pub/Sub mode to test on GCP)
+- [x] Beam pipeline: parse, validate, dead-letter output
+- [x] Deduplication and rule-based scoring
+- [x] Velocity sliding-window rule
+- [x] Unit tests for parsing, scoring, dedupe and velocity
+- [ ] Pipeline running on Dataflow with BigQuery, dead-letter topic and Cloud SQL sinks
 - [ ] Streamlit dashboard on the new sinks
 - [ ] Cloud Monitoring alert policies
 - [ ] GitHub Actions CI/CD
