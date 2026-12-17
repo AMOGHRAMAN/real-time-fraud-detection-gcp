@@ -32,3 +32,15 @@ variable "alert_email" {
   type        = string
   default     = ""
 }
+
+variable "billing_account_id" {
+  description = "Billing account id (XXXXXX-XXXXXX-XXXXXX) for a budget alert. Leave empty to skip."
+  type        = string
+  default     = ""
+}
+
+variable "monthly_budget_inr" {
+  description = "Monthly budget in INR. Alerts at 50%, 90% and 100% of actual spend, and at 100% forecast."
+  type        = number
+  default     = 1000
+}
