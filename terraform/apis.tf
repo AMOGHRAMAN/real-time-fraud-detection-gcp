@@ -7,6 +7,10 @@ locals {
     "compute.googleapis.com", # Dataflow workers are Compute Engine VMs
     "bigquery.googleapis.com",
     "storage.googleapis.com",
+    "iam.googleapis.com",                  # service accounts
+    "iamcredentials.googleapis.com",       # short-lived tokens for GitHub Actions
+    "sts.googleapis.com",                  # exchanges the GitHub OIDC token
+    "cloudresourcemanager.googleapis.com", # project-level IAM bindings
   ]
 }
 

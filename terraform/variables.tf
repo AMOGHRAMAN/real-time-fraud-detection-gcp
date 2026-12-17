@@ -20,3 +20,9 @@ variable "bq_partition_expiration_days" {
   type        = number
   default     = 30
 }
+
+variable "github_repo" {
+  description = "owner/repo allowed to deploy through GitHub Actions (Workload Identity Federation). Leave empty to skip."
+  type        = string
+  default     = ""
+}
