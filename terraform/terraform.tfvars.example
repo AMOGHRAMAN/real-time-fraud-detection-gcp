@@ -11,3 +11,6 @@ region     = "asia-south1"
 # Budget alert. Find the id with: gcloud billing accounts list
 # billing_account_id = "XXXXXX-XXXXXX-XXXXXX"
 # monthly_budget_inr = 1000
+
+# Cloud SQL bills every hour it exists. Turn on only while you need the dashboard.
+# enable_cloud_sql = true

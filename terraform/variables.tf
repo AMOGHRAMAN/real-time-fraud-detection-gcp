@@ -44,3 +44,9 @@ variable "monthly_budget_inr" {
   type        = number
   default     = 1000
 }
+
+variable "enable_cloud_sql" {
+  description = "Create the Cloud SQL alert store for the dashboard. Off by default because an instance bills even when idle."
+  type        = bool
+  default     = false
+}

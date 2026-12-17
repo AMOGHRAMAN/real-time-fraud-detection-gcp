@@ -34,3 +34,13 @@ output "github_deployer_service_account" {
   description = "Use as service_account in google-github-actions/auth"
   value       = one(google_service_account.github_deployer[*].email)
 }
+
+output "cloudsql_instance" {
+  description = "Pass to the pipeline as --cloudsql_instance (only if enable_cloud_sql = true)"
+  value       = one(google_sql_database_instance.alerts[*].connection_name)
+}
+
+output "cloudsql_user" {
+  description = "Pass to the pipeline as --cloudsql_user"
+  value       = one(google_sql_user.runner[*].name)
+}
