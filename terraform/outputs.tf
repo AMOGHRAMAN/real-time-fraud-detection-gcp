@@ -19,3 +19,8 @@ output "bq_dataset" {
 output "dataflow_bucket" {
   value = google_storage_bucket.dataflow.name
 }
+
+output "dataflow_service_account" {
+  description = "Pass to the pipeline as --service_account_email"
+  value       = google_service_account.dataflow_runner.email
+}

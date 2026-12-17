@@ -1,3 +1,6 @@
 # Copy to terraform.tfvars and fill in. terraform.tfvars is ignored by git.
 project_id = "your-project-id"
 region     = "asia-south1"
+
+# Lets GitHub Actions in this repo deploy the pipeline without a JSON key.
+# github_repo = "AMOGHRAMAN/real-time-fraud-detection-gcp"
