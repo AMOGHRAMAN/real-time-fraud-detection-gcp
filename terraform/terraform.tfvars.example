@@ -4,3 +4,13 @@ region     = "asia-south1"
 
 # Lets GitHub Actions in this repo deploy the pipeline without a JSON key.
 # github_repo = "AMOGHRAMAN/real-time-fraud-detection-gcp"
+
+# Where Cloud Monitoring sends alerts. Leave empty for no notifications.
+# alert_email = "you@example.com"
+
+# Budget alert. Find the id with: gcloud billing accounts list
+# billing_account_id = "XXXXXX-XXXXXX-XXXXXX"
+# monthly_budget_inr = 1000
+
+# Cloud SQL bills every hour it exists. Turn on only while you need the dashboard.
+# enable_cloud_sql = true

@@ -19,4 +19,10 @@ terraform {
 provider "google" {
   project = var.project_id
   region  = var.region
+
+  # The budget API bills quota to a project. When Terraform runs with your own
+  # user login (gcloud auth application-default login), it needs to be told
+  # which project that is.
+  user_project_override = true
+  billing_project       = var.project_id
 }

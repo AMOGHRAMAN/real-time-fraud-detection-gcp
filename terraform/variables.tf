@@ -26,3 +26,27 @@ variable "github_repo" {
   type        = string
   default     = ""
 }
+
+variable "alert_email" {
+  description = "Email for Cloud Monitoring alerts. Leave empty to create the policies without notifications."
+  type        = string
+  default     = ""
+}
+
+variable "billing_account_id" {
+  description = "Billing account id (XXXXXX-XXXXXX-XXXXXX) for a budget alert. Leave empty to skip."
+  type        = string
+  default     = ""
+}
+
+variable "monthly_budget_inr" {
+  description = "Monthly budget in INR. Alerts at 50%, 90% and 100% of actual spend, and at 100% forecast."
+  type        = number
+  default     = 1000
+}
+
+variable "enable_cloud_sql" {
+  description = "Create the Cloud SQL alert store for the dashboard. Off by default because an instance bills even when idle."
+  type        = bool
+  default     = false
+}
