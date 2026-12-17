@@ -11,6 +11,10 @@ locals {
     "iamcredentials.googleapis.com",       # short-lived tokens for GitHub Actions
     "sts.googleapis.com",                  # exchanges the GitHub OIDC token
     "cloudresourcemanager.googleapis.com", # project-level IAM bindings
+    "monitoring.googleapis.com",           # alert policies
+    "logging.googleapis.com",
+    "billingbudgets.googleapis.com",       # budget alert
+    "sqladmin.googleapis.com",             # optional Cloud SQL
   ]
 }
 

@@ -26,3 +26,9 @@ variable "github_repo" {
   type        = string
   default     = ""
 }
+
+variable "alert_email" {
+  description = "Email for Cloud Monitoring alerts. Leave empty to create the policies without notifications."
+  type        = string
+  default     = ""
+}
