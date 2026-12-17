@@ -24,3 +24,13 @@ output "dataflow_service_account" {
   description = "Pass to the pipeline as --service_account_email"
   value       = google_service_account.dataflow_runner.email
 }
+
+output "github_workload_identity_provider" {
+  description = "Use as workload_identity_provider in google-github-actions/auth"
+  value       = one(google_iam_workload_identity_pool_provider.github[*].name)
+}
+
+output "github_deployer_service_account" {
+  description = "Use as service_account in google-github-actions/auth"
+  value       = one(google_service_account.github_deployer[*].email)
+}
